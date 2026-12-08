@@ -1,5 +1,5 @@
 ---
-name: ecom-listing-img2img
+name: ecom-image-prompt-pack
 description: "用图生图生成电商套图（主图/SKU图/详情图，全套或按范围），产品本体零变形。流程：选路线 → 选产出范围 → 收素材文件夹 → 扫供应商成品采集文案 → 用户确认文案 → 扫竞品成品 → 出逐图提示词 → 用户自己出图。产物（扫描表/文案库/提示词）落在素材文件夹根目录。Use when the user needs 电商套图、主图、SKU图、详情页、图生图提示词、listing images、product image set、竞品复刻、爆款复刻、素材文件夹、商品图合规，或在 即梦/gpt-image-2/BmDraw 上出图。"
 version: "2.0.0"
 agent_created: true
