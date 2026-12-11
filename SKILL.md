@@ -1,7 +1,7 @@
 ---
 name: ecom-image-prompt-pack
 description: "用图生图生成电商套图（主图/SKU图/详情图，全套或按范围），产品本体零变形。流程：选路线 → 选产出范围 → 收素材文件夹 → 扫供应商成品采集文案 → 用户确认文案 → 扫竞品成品 → 出逐图提示词 → 用户自己出图。产物（扫描表/文案库/提示词）落在素材文件夹根目录。Use when the user needs 电商套图、主图、SKU图、详情页、图生图提示词、listing images、product image set、竞品复刻、爆款复刻、素材文件夹、商品图合规，或在 即梦/gpt-image-2/BmDraw 上出图。"
-version: "2.3.0"
+version: "2.4.0"
 agent_created: true
 ---
 
@@ -27,8 +27,8 @@ agent_created: true
 | 文件 | 什么时候读 |
 |---|---|
 | `references/intake-questions.md` | Step 1/1.5/2/3 问询：启动卡一次问全 + 断点卡 + 平台回退规则。 |
-| `references/lessons.md` | 完整案例索引（33 条）。 |
-| `references/lessons-full.md` | 需要案例细节时（33 个真实失败案例）。SKILL.md 只保留案例索引（见文末）。 |
+| `references/lessons.md` | 完整案例索引（34 条）。 |
+| `references/lessons-full.md` | 需要案例细节时（34 个真实失败案例）。SKILL.md 只保留案例索引（见文末）。 |
 | `references/compliance-gate.md` | 合规闸门细则（判定标准、降级映射、像素采样色值）。Step 3 用。 |
 | `references/competitor-replication.md` | 路线 1 方法论 + 前置扫描三步法 + 8 类污染。Step 4 用。 |
 | `references/framework.md` | 路线 2 的 12 模块 + 画幅预算 + 参考图分组。Step 4 用。 |
@@ -37,7 +37,7 @@ agent_created: true
 | `references/worked-example.md` | 完整实战案例（CLEAN BUFF）。 |
 | `templates/competitor-replication-template.md` | 路线 1 骨架：填 5 个空 → N 张提示词。 |
 | `templates/brand-profile-example.md` | 品牌档案样例。 |
-| `tools/` | `make_contact_sheet.py`（Step 3/4 默认第一步）；`doctor.py`（Step 5 统一体检，一条命令跑完）；`check_copy.py` + `check_refs.py`（doctor 内含，也可单独跑）。 |
+| `tools/` | `make_contact_sheet.py`（Step 3/4 默认第一步）；`doctor.py`（Step 5 统一体检，一条命令跑完）；`check_copy.py` + `check_refs.py`（doctor 内含，也可单独跑）；`find_dupes.py`（跨夹按 MD5 认亲，素材改名/缺图时用）。 |
 | `tools/eval/` | eval 套件：场景样例 + 断言（见 `tools/eval/README.md`）。 |
 
 ## 两条核心原理
@@ -133,6 +133,15 @@ python <技能目录>/tools/doctor.py <素材文件夹> 提示词.md 文案库.m
 
 通过标准：`RESULT: PASS`。另做三项自检：扫描表每行路径都在素材文件夹内（案例 22）；全文 grep 固定编号指代 `图2到图5|图6` 必须为 0（案例 24）；素材中途挪动过 → 文档路径与实际结构逐一对上（2026-12-08 实测）。文件名含 `【】` 先重命名短名再校验。**doctor 抓不到的 7 条落地教训必须人工过**（LOGO 800×800、参考图比例、竞品多余元素正面删除…），见 `references/delivery-checklist.md` 第 4 条。完整清单见 `references/delivery-checklist.md`。
 
+🔁 **改名/挪图之后，把兄弟夹一起体检**：素材改名是全局动作——一个夹改了名，同源图在别的夹里还叫旧名，死链会散落在多夹（实测 CBBJB002/005/JBJB007 同时报 MISSING）。改完跑一遍：
+
+```bash
+python <技能目录>/tools/doctor.py <素材文件夹> 提示词.md 文案库.md 扫描表.md   # 逐夹跑
+python <技能目录>/tools/find_dupes.py <放各夹的上级目录>                     # 认亲同源图
+```
+
+`find_dupes.py` 按 MD5 分组列出**跨夹同源**的文件（同一张图在 A 夹叫 `M-16.jpg`、B 夹叫 `主图_01.jpg`），照着复制回来、只留一个规范名、把「原名 → 本夹现名」记进扫描表。**同名 ≠ 同一张图，认亲只认 MD5**（案例 34）。
+
 写完在对话里说清四件事：文档在哪、本次范围、怎么跑（模式/张数/比例/任务名）、有几张不用跑。
 
 ## Step 6 · 用户自己出图（agent 不参与）
@@ -160,7 +169,7 @@ python <技能目录>/tools/doctor.py <素材文件夹> 提示词.md 文案库.m
 
 ## 案例索引（速查）
 
-完整 33 条案例索引见 `references/lessons.md`；逐条现象 / 根因 / 修法见 `references/lessons-full.md`。下面只列每次开工前必读的红灯：
+完整 34 条案例索引见 `references/lessons.md`；逐条现象 / 根因 / 修法见 `references/lessons-full.md`。下面只列每次开工前必读的红灯：
 
 | # | 一句话教训 |
 |---|---|
@@ -174,3 +183,4 @@ python <技能目录>/tools/doctor.py <素材文件夹> 提示词.md 文案库.m
 | 31 | 版式骨架必须写进每个条目：没写到的版式＝不存在；条目间不许写"照 SKU-01"。 |
 | 32 | 症状和提示词对不上时先比成品图 MD5：撞车 = 串货，按"没跑过"重跑。 |
 | 33 | 负向是子串黑名单：禁"共1片"会连"1片"一起压掉。 |
+| 34 | 素材改名/挪图后产物没同步 → 死链；先重盘真实文件名，缺图用 `find_dupes.py` 按 MD5 认亲；C 表出处按当前磁盘名校准。 |
