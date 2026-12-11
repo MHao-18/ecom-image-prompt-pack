@@ -22,4 +22,5 @@
 
 - 范围外类型整节不写、不留空标题。
 - 扫描表行数 = 被扫图文件数；`check_copy.py` / `check_refs.py` 只对本次产出跑。
-- 全文 grep 固定编号指代 `图2到图5|图6` 必须为 0。C:\Users\精骏\.agents\skills\ecom-listing-img2img\templates\competitor-replication-template.md
+- 全文 grep 固定编号指代 `图2到图5|图6` 必须为 0。
+- 每张条目按 `templates/prompt-doc-schema.md` 的自包含标准：参考图清单写在条目内 + 主/负向提示词完整独立版，禁止"共同骨架/同上/追加"式压缩。

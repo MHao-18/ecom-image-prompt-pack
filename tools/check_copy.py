@@ -194,15 +194,18 @@ def main():
         for q in uniq:
             if q in IGNORE:
                 continue
+            # 竞品原文优先判定：竞品一个字都不能抄，哪怕它恰好能被我方白名单的
+            # 碎片拼出来（"深层清洁"若 W 里有"深层"+"清洁"两段也会拼过 segmentable）。
+            # 旧版先查白名单再查竞品，会把这种拼得出来的竞品原话漏掉。
+            if q in cterms or any(c in q for c in cterms if len(c) >= 4):
+                bad.append((q, "竞品原文"))
+                continue
             hit_b = [t for t in bterms if t and t in q]
             if hit_b:
                 neg.append((q, hit_b))
                 continue
             if segmentable(q, wterms):
                 continue  # 有我方出处，合法
-            if q in cterms or any(c in q for c in cterms if len(c) >= 4):
-                bad.append((q, "竞品原文"))
-                continue
             bad.append((q, "白名单外"))
 
         print("=== %s ===" % path.split("\\")[-1])

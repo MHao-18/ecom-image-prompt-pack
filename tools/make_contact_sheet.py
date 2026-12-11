@@ -36,6 +36,13 @@ def natural_key(name):
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", name)]
 
 
+def glob_fullmatch(pattern, name):
+    """把 --glob 的 '*' 当通配符，其余字符按字面匹配（文件名含 ( [ . 等正则元字符也不崩）。"""
+    if not pattern:
+        return True
+    return re.fullmatch(re.escape(pattern).replace("\\*", ".*"), name) is not None
+
+
 def collect(src, pattern, recurse, subdirs):
     groups = []
     if subdirs:
@@ -48,7 +55,7 @@ def collect(src, pattern, recurse, subdirs):
         for f in sorted(os.listdir(src)):
             p = os.path.join(src, f)
             if os.path.isfile(p) and os.path.splitext(f)[1].lower() in IMG_EXT:
-                if pattern and not re.fullmatch(pattern.replace("*", ".*"), f):
+                if not glob_fullmatch(pattern, f):
                     continue
                 items.append((os.path.splitext(f)[0], p))
         groups.append((os.path.basename(src.rstrip("\\/")) or src, items))
@@ -57,7 +64,7 @@ def collect(src, pattern, recurse, subdirs):
         for root, _dirs, files in os.walk(src):
             for f in sorted(files):
                 if os.path.splitext(f)[1].lower() in IMG_EXT:
-                    if pattern and not re.fullmatch(pattern.replace("*", ".*"), f):
+                    if not glob_fullmatch(pattern, f):
                         continue
                     out.append((os.path.splitext(f)[0], os.path.join(root, f)))
         groups = [("all", out)]
